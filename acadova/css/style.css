@@ -1,0 +1,148 @@
+/* style.css - colours and layout for all pages */
+
+:root {
+    --blue: #3d6a9c;
+    --dark-blue: #2c4f7c;
+    --page: #e6eff6;
+    --white: #ffffff;
+    --line: #d3dde7;
+    --red: #b02a2a;
+    --green: #1b6e3c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    color: #1d2b3a;
+    background: var(--page);
+}
+
+/* ---------- Login page ---------- */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--blue);
+}
+.login-box {
+    width: 360px;
+    background: var(--white);
+    padding: 28px;
+    border-radius: 10px;
+}
+.login-box h1 { margin: 0; color: var(--dark-blue); }
+.login-box p { color: #5b6b7b; }
+.logo { display: block; margin: 0 auto 8px; height: 60px; }
+
+/* ---------- Forms ---------- */
+label { display: block; font-weight: bold; margin: 12px 0 4px; }
+input, select, textarea {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #b9c6d3;
+    border-radius: 5px;
+    font-size: 15px;
+}
+textarea { height: 80px; }
+
+.btn {
+    border: none;
+    border-radius: 5px;
+    padding: 9px 16px;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--white);
+    background: var(--blue);
+}
+.btn:hover { background: var(--dark-blue); }
+.btn-small { padding: 6px 12px; font-size: 13px; }
+.btn-red { background: var(--red); }
+.btn-green { background: var(--green); }
+.btn-full { width: 100%; margin-top: 16px; }
+
+.error-text { color: var(--red); min-height: 20px; margin-top: 10px; }
+
+/* ---------- Page layout (sidebar + content) ---------- */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: 240px;
+    background: var(--blue);
+    color: var(--white);
+    padding: 20px 0;
+}
+.sidebar h2 { margin: 0 20px; }
+.sidebar .role { margin: 0 20px 16px; color: #f2d36b; font-size: 13px; }
+.user-box {
+    margin: 0 14px 16px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    font-size: 13px;
+}
+.sidebar button {
+    display: block;
+    width: 100%;
+    padding: 12px 20px;
+    text-align: left;
+    border: none;
+    background: none;
+    color: var(--white);
+    font-size: 15px;
+    cursor: pointer;
+}
+.sidebar button:hover { background: rgba(255, 255, 255, 0.15); }
+.sidebar button.active { background: var(--dark-blue); font-weight: bold; }
+
+.content { flex: 1; padding: 24px; }
+.content h2 { color: var(--dark-blue); margin-top: 0; }
+
+/* Two boxes side by side: a table and a form */
+.two-columns { display: flex; gap: 18px; align-items: flex-start; }
+.two-columns .table-box { flex: 1; }
+.form-box {
+    width: 300px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+}
+.form-box h3 { margin-top: 0; color: var(--dark-blue); }
+
+/* ---------- Tables ---------- */
+.table-box {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; }
+th { background: #dbe6f0; color: var(--dark-blue); text-align: left; padding: 10px; }
+td { padding: 10px; border-top: 1px solid var(--line); }
+.empty { text-align: center; color: #5b6b7b; padding: 24px; }
+
+/* ---------- Status labels ---------- */
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+.Pending   { background: #fdeeb8; color: #7a5a00; }
+.Approved  { background: #d8efdf; color: #1b6e3c; }
+.Rejected  { background: #f8d9d9; color: #8f2222; }
+.Cancelled { background: #e3e7ec; color: #4a5663; }
+.Completed { background: #dbe8f8; color: #27508a; }
+.Available { background: #d8efdf; color: #1b6e3c; }
+.Booked    { background: #fdeeb8; color: #7a5a00; }
+
+/* ---------- Message box (shown after an action) ---------- */
+.message { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; }
+.message-ok { background: #d8efdf; color: #1b6e3c; }
+.message-error { background: #f8d9d9; color: #8f2222; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 800px) {
+    .layout, .two-columns { flex-direction: column; }
+    .sidebar, .form-box { width: 100%; }
+}
+

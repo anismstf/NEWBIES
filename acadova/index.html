@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ACADOVA - Log in</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+    <div class="login-box">
+        <img class="logo" src="img/logo.png" alt="" onerror="this.style.display='none'">
+        <h1>ACADOVA</h1>
+        <p>Student Consultation Booking System</p>
+
+        <form onsubmit="login(event)">
+            <label for="role">Login as</label>
+            <select id="role" onchange="changeRole()">
+                <option value="student">Student</option>
+                <option value="lecturer">Lecturer</option>
+            </select>
+
+            <label for="loginId" id="id-label">Matric No</label>
+            <input type="text" id="loginId" placeholder="e.g. 312754">
+
+            <label for="password">Password</label>
+            <input type="password" id="password">
+
+            <div class="error-text" id="error"></div>
+            <button type="submit" class="btn btn-full">Log In</button>
+        </form>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>
