@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ACADOVA - Student Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+
+    <!-- Left menu -->
+    <div class="sidebar">
+        <img class="sidebar-logo" src="img/mascot.png" alt="ACADOVA mascot">
+        <h2>ACADOVA</h2>
+        <div class="role">Student Portal</div>
+        <div class="user-box">
+            <strong id="user-name"></strong><br>
+            <span id="user-id"></span>
+        </div>
+        <button id="menu-slots" class="active" onclick="openPage('slots')">Available Slots</button>
+        <button id="menu-mine" onclick="openPage('mine')">My Consultations</button>
+        <button onclick="logout()">Log Out</button>
+    </div>
+
+    <!-- Right content -->
+    <div class="content">
+        <div id="message" style="display:none"></div>
+
+        <!-- Page 1: available slots and request form (FR-03, FR-04) -->
+        <div id="page-slots">
+            <h2>Available Consultation Slots</h2>
+            <div class="two-columns">
+                <div class="table-box">
+                    <table>
+                        <thead>
+                            <tr><th>Lecturer</th><th>Date</th><th>Time</th><th>Location</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="slots-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="form-box">
+                    <h3>Request Consultation</h3>
+                    <form onsubmit="submitBooking(event)">
+                        <label for="selected-slot">Selected slot</label>
+                        <input type="text" id="selected-slot" readonly placeholder="Choose a slot from the list">
+
+                        <label for="purpose">Purpose</label>
+                        <textarea id="purpose" maxlength="300" placeholder="State the topic of consultation"></textarea>
+
+                        <button type="submit" class="btn btn-full">Submit Request</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 2: my requests (FR-05, FR-06) -->
+        <div id="page-mine" style="display:none">
+            <h2>My Consultation Requests</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr><th>Lecturer</th><th>Date / Time</th><th>Location</th><th>Purpose</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="mine-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/student.js"></script>
+</body>
+</html>
+
