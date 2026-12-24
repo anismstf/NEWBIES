@@ -1,68 +1,88 @@
-// student.js - the student portal (FR-03, FR-04, FR-05, FR-06, FR-18)
+// student.js - the student portal
 
-const pageNames = ['slots', 'mine'];
-let slots = [];            // the available slots shown in the table
-let selectedSlot = null;   // the slot the student clicked "Select" on
+const pageNames = ['slots', 'new', 'mine'];
+
+let slots = [];
+let selectedSlot = null;
 
 // Opens a page from the left menu.
 function openPage(name) {
     showPage(name, pageNames);
+
     if (name == 'slots') {
         loadSlots();
-    } else {
+    } else if (name == 'new') {
+        loadLecturers();
+        loadRecentRequests();
+    } else if (name == 'mine') {
         loadMyBookings();
     }
 }
 
-// ---------- Page 1: available slots ----------
+// ---------- Page 1: Available Slots ----------
 
 async function loadSlots() {
+    const body = document.getElementById('slots-body');
+
     try {
         slots = await callApi('api/slotsavailable.php', 'GET');
+
+        if (!Array.isArray(slots)) {
+            throw new Error('Invalid response from available slots API.');
+        }
+
     } catch (error) {
         showMessage('error', error.message);
         return;
     }
 
-    const body = document.getElementById('slots-body');
     if (slots.length == 0) {
-        body.innerHTML = '<tr><td colspan="5" class="empty">No consultation slots are available right now.</td></tr>';
+        body.innerHTML =
+            '<tr><td colspan="5" class="empty">No consultation slots are available right now.</td></tr>';
         return;
     }
 
-    // Build one table row for each slot
     let html = '';
+
     for (let i = 0; i < slots.length; i++) {
         const s = slots[i];
+
         html += '<tr>';
         html += '<td>' + escapeHtml(s.lecturer) + '</td>';
         html += '<td>' + formatDate(s.slot_date) + '</td>';
-        html += '<td>' + s.start_time + ' - ' + s.end_time + '</td>';
+        html += '<td>' + escapeHtml(s.start_time) + ' - ' + escapeHtml(s.end_time) + '</td>';
         html += '<td>' + escapeHtml(s.location || '-') + '</td>';
         html += '<td><button class="btn btn-small" onclick="selectSlot(' + i + ')">Select</button></td>';
         html += '</tr>';
     }
+
     body.innerHTML = html;
 }
 
-// Runs when the student clicks "Select". index is the position in the slots list.
+// Select a consultation slot.
 function selectSlot(index) {
     selectedSlot = slots[index];
+
     document.getElementById('selected-slot').value =
-        selectedSlot.lecturer + ', ' + formatDate(selectedSlot.slot_date) + ', ' +
-        selectedSlot.start_time + ' - ' + selectedSlot.end_time;
+        selectedSlot.lecturer + ', ' +
+        formatDate(selectedSlot.slot_date) + ', ' +
+        selectedSlot.start_time + ' - ' +
+        selectedSlot.end_time;
+
     hideMessage();
 }
 
-// Runs when the student clicks "Submit Request".
+// Submit a consultation booking.
 async function submitBooking(event) {
     event.preventDefault();
 
     const purpose = document.getElementById('purpose').value.trim();
+
     if (selectedSlot == null) {
         showMessage('error', 'Please select a consultation slot first.');
         return;
     }
+
     if (purpose == '') {
         showMessage('error', 'Please state the purpose of the consultation.');
         return;
@@ -73,65 +93,222 @@ async function submitBooking(event) {
             slotId: selectedSlot.slot_id,
             purpose: purpose
         });
-        // Clear the form and reload the list
+
         selectedSlot = null;
+
         document.getElementById('selected-slot').value = '';
         document.getElementById('purpose').value = '';
+
         await loadSlots();
-        showMessage('ok', 'Request submitted. The lecturer will approve or reject it.');
+
+        showMessage('ok',
+            'Request submitted. The lecturer will approve or reject it.');
+
     } catch (error) {
         showMessage('error', error.message);
-        loadSlots();
     }
 }
 
-// ---------- Page 2: my consultations ----------
+// ---------- Page 2: Request New Slot ----------
+
+// Load lecturer names into the dropdown.
+async function loadLecturers() {
+    const dropdown = document.getElementById('request-lecturer');
+
+    try {
+        const lecturers = await callApi('api/lecturers_list.php', 'GET');
+
+        let html = '<option value="">Select Lecturer</option>';
+
+        for (let i = 0; i < lecturers.length; i++) {
+            const lecturer = lecturers[i];
+
+            html += '<option value="' + lecturer.user_id + '">';
+            html += escapeHtml(lecturer.full_name);
+            html += ' (' + escapeHtml(lecturer.staff_id) + ')';
+            html += '</option>';
+        }
+
+        dropdown.innerHTML = html;
+
+    } catch (error) {
+        showMessage('error', error.message);
+    }
+}
+
+// Submit a new preferred slot request.
+async function submitNewSlotRequest(event) {
+    event.preventDefault();
+
+    const lecturerId =
+        document.getElementById('request-lecturer').value;
+
+    const date =
+        document.getElementById('request-date').value;
+
+    const startTime =
+        document.getElementById('request-start').value;
+
+    const endTime =
+        document.getElementById('request-end').value;
+
+    const consultationType =
+        document.getElementById('request-type').value;
+
+    const purpose =
+        document.getElementById('request-purpose').value.trim();
+
+    if (lecturerId == '' || date == '' || startTime == '' ||
+        endTime == '' || purpose == '') {
+
+        showMessage('error', 'Please complete all required fields.');
+        return;
+    }
+
+    if (endTime <= startTime) {
+        showMessage('error', 'End time must be later than start time.');
+        return;
+    }
+
+    if (date < todayText()) {
+        showMessage('error', 'Preferred date cannot be in the past.');
+        return;
+    }
+
+    try {
+        await callApi('api/slot_request_create.php', 'POST', {
+            lecturerId: lecturerId,
+            date: date,
+            startTime: startTime,
+            endTime: endTime,
+            consultationType: consultationType,
+            purpose: purpose
+        });
+
+        document.getElementById('new-request-form').reset();
+
+        await loadRecentRequests();
+
+        showMessage('ok',
+            'Your new slot request has been submitted successfully.');
+
+    } catch (error) {
+        showMessage('error', error.message);
+    }
+}
+
+// Load the student's recent slot requests.
+async function loadRecentRequests() {
+    const container = document.getElementById('recent-requests');
+
+    try {
+        const requests =
+            await callApi('api/slot_request_mine.php', 'GET');
+
+        if (requests.length == 0) {
+            container.innerHTML =
+                '<p class="empty">No slot requests yet.</p>';
+            return;
+        }
+
+        let html = '';
+
+        for (let i = 0; i < requests.length; i++) {
+            const r = requests[i];
+
+            html += '<div class="recent-request">';
+
+            html += '<div class="recent-request-top">';
+            html += '<strong>' + escapeHtml(r.lecturer) + '</strong>';
+            html += statusLabel(r.status);
+            html += '</div>';
+
+            html += '<p>' + formatDate(r.preferred_date) + '</p>';
+            html += '<p>' + escapeHtml(r.start_time) +
+                    ' - ' + escapeHtml(r.end_time) + '</p>';
+
+            html += '<p>' + escapeHtml(r.consultation_type) + '</p>';
+            html += '<p>' + escapeHtml(r.purpose) + '</p>';
+
+            html += '</div>';
+        }
+
+        container.innerHTML = html;
+
+    } catch (error) {
+        container.innerHTML =
+            '<p class="empty">Unable to load recent requests.</p>';
+
+        showMessage('error', error.message);
+    }
+}
+
+// ---------- Page 3: My Consultations ----------
 
 async function loadMyBookings() {
     let bookings = [];
+
     try {
         bookings = await callApi('api/booking_mine.php', 'GET');
+
     } catch (error) {
         showMessage('error', error.message);
         return;
     }
 
     const body = document.getElementById('mine-body');
+
     if (bookings.length == 0) {
-        body.innerHTML = '<tr><td colspan="6" class="empty">You have not requested any consultation yet.</td></tr>';
+        body.innerHTML =
+            '<tr><td colspan="6" class="empty">You have not requested any consultation yet.</td></tr>';
         return;
     }
 
     let html = '';
+
     for (let i = 0; i < bookings.length; i++) {
         const b = bookings[i];
+
         html += '<tr>';
+
         html += '<td>' + escapeHtml(b.lecturer) + '</td>';
-        html += '<td>' + formatDate(b.slot_date) + '<br>' + b.start_time + ' - ' + b.end_time + '</td>';
+
+        html += '<td>' + formatDate(b.slot_date) +
+                '<br>' + escapeHtml(b.start_time) +
+                ' - ' + escapeHtml(b.end_time) + '</td>';
+
         html += '<td>' + escapeHtml(b.location || '-') + '</td>';
         html += '<td>' + escapeHtml(b.purpose) + '</td>';
         html += '<td>' + statusLabel(b.status) + '</td>';
 
-        // Only Pending and Approved bookings can be cancelled
         if (b.status == 'Pending' || b.status == 'Approved') {
-            html += '<td><button class="btn btn-small btn-red" onclick="cancelBooking(' + b.booking_id + ')">Cancel</button></td>';
+            html += '<td><button class="btn btn-small btn-red" onclick="cancelBooking(' +
+                    b.booking_id + ')">Cancel</button></td>';
         } else {
             html += '<td>-</td>';
         }
+
         html += '</tr>';
     }
+
     body.innerHTML = html;
 }
 
-// Runs when the student clicks "Cancel".
+// Cancel an existing consultation.
 async function cancelBooking(bookingId) {
     if (!confirm('Cancel this consultation request?')) {
         return;
     }
+
     try {
-        await callApi('api/booking_cancel.php', 'POST', { id: bookingId });
+        await callApi('api/booking_cancel.php', 'POST', {
+            id: bookingId
+        });
+
         await loadMyBookings();
+
         showMessage('ok', 'Consultation cancelled.');
+
     } catch (error) {
         showMessage('error', error.message);
     }
@@ -141,8 +318,12 @@ async function cancelBooking(bookingId) {
 
 async function start() {
     const user = await checkLogin('student');
+
     if (user) {
-        loadSlots();
+        document.getElementById('request-date').min = todayText();
+
+        await loadSlots();
     }
 }
-start(); 
+
+start();

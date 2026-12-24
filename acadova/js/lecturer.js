@@ -1,137 +1,234 @@
-// lecturer.js - the lecturer portal (FR-07, FR-08, FR-09, FR-18)
+// ---------- Lecturer Portal ----------
 
-const pageNames = ['slots', 'requests'];
+const lecturerPages = ['slots', 'requests', 'upcoming'];
 
-// Opens a page from the left menu.
-function openPage(name) {
-    showPage(name, pageNames);
-    if (name == 'slots') {
+// Switch between lecturer pages
+function openPage(page) {
+    showPage(page, lecturerPages);
+
+    if (page == 'slots') {
         loadMySlots();
-    } else {
+    } else if (page == 'requests') {
         loadRequests();
+    } else if (page == 'upcoming') {
+        loadUpcoming();
     }
 }
 
-// ---------- Page 1: my slots ----------
+// ---------- Page 1: Manage Consultation Slots ----------
 
 async function loadMySlots() {
-    let slots = [];
+    const body = document.getElementById('slots-body');
+
     try {
-        slots = await callApi('api/slots_mine.php', 'GET');
+        const slots = await callApi('api/slots_mine.php', 'GET');
+
+        if (!Array.isArray(slots) || slots.length == 0) {
+            body.innerHTML = '<tr><td colspan="4" class="empty">No consultation slots yet.</td></tr>';
+            return;
+        }
+
+        let html = '';
+
+        for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+
+            html += '<tr>';
+            html += '<td>' + formatDate(s.slot_date) + '</td>';
+            html += '<td>' + escapeHtml(s.start_time) + ' - ' + escapeHtml(s.end_time) + '</td>';
+            html += '<td>' + escapeHtml(s.location || '-') + '</td>';
+            html += '<td>' + statusLabel(s.slot_status) + '</td>';
+            html += '</tr>';
+        }
+
+        body.innerHTML = html;
+
     } catch (error) {
         showMessage('error', error.message);
-        return;
     }
-
-    const body = document.getElementById('slots-body');
-    if (slots.length == 0) {
-        body.innerHTML = '<tr><td colspan="4" class="empty">You have not published any slot yet.</td></tr>';
-        return;
-    }
-
-    let html = '';
-    for (let i = 0; i < slots.length; i++) {
-        const s = slots[i];
-        html += '<tr>';
-        html += '<td>' + formatDate(s.slot_date) + '</td>';
-        html += '<td>' + s.start_time + ' - ' + s.end_time + '</td>';
-        html += '<td>' + escapeHtml(s.location || '-') + '</td>';
-        html += '<td>' + statusLabel(s.slot_status) + '</td>';
-        html += '</tr>';
-    }
-    body.innerHTML = html;
 }
 
-// Runs when the lecturer clicks "Publish Slot".
+// Create consultation slot
 async function createSlot(event) {
     event.preventDefault();
 
+    const date = document.getElementById('date').value;
+    const start = document.getElementById('start').value;
+    const end = document.getElementById('end').value;
+    const location = document.getElementById('location').value.trim();
+
+    if (date == '' || start == '' || end == '') {
+        showMessage('error', 'Please complete the date and time fields.');
+        return;
+    }
+
+    if (end <= start) {
+        showMessage('error', 'End time must be later than start time.');
+        return;
+    }
+
     try {
-        await callApi('api/slots_create.php', 'POST', {
-            date: document.getElementById('date').value,
-            startTime: document.getElementById('start').value,
-            endTime: document.getElementById('end').value,
-            location: document.getElementById('location').value
+        await callApi('api/create_slots.php', 'POST', {
+            date: date,
+            startTime: start,
+            endTime: end,
+            location: location
         });
+
         document.getElementById('slot-form').reset();
+
         await loadMySlots();
-        showMessage('ok', 'Slot published. Students can now book it.');
+
+        showMessage('ok', 'Consultation slot published successfully.');
+
     } catch (error) {
         showMessage('error', error.message);
     }
 }
 
-// ---------- Page 2: booking requests ----------
+// ---------- Page 2: Booking Requests ----------
 
 async function loadRequests() {
-    let requests = [];
+    const body = document.getElementById('requests-body');
+
     try {
-        requests = await callApi('api/requests.php', 'GET');
+        const requests = await callApi('api/request.php', 'GET');
+
+        if (requests.length == 0) {
+            body.innerHTML = '<tr><td colspan="7" class="empty">No booking requests yet.</td></tr>';
+            return;
+        }
+
+        let html = '';
+
+        for (let i = 0; i < requests.length; i++) {
+            const r = requests[i];
+
+            html += '<tr>';
+            html += '<td>' + escapeHtml(r.student) + '<br>' + escapeHtml(r.matric_no) + '</td>';
+            html += '<td>' + formatDate(r.slot_date) + '<br>' + escapeHtml(r.start_time) + ' - ' + escapeHtml(r.end_time) + '</td>';
+            html += '<td>' + escapeHtml(r.consultation_type) + '</td>';
+            html += '<td>' + escapeHtml(r.purpose) + '</td>';
+            html += '<td>' + statusLabel(r.status) + '</td>';
+
+            html += '<td>';
+
+            if (r.status == 'Pending' && r.consultation_type == 'Online') {
+                html += '<input type="url" id="meeting-link-' + r.booking_id + '" placeholder="Enter meeting link">';
+            } else if (r.meeting_link) {
+                html += '<a href="' + escapeHtml(r.meeting_link) + '" target="_blank" rel="noopener noreferrer">Open Link</a>';
+            } else {
+                html += '-';
+            }
+
+            html += '</td>';
+
+            if (r.status == 'Pending') {
+                html += '<td>';
+                html += '<button class="btn btn-small btn-green" onclick="answerRequest(' + r.booking_id + ', \'approve\')">Approve</button> ';
+                html += '<button class="btn btn-small btn-red" onclick="answerRequest(' + r.booking_id + ', \'reject\')">Reject</button>';
+                html += '</td>';
+            } else {
+                html += '<td>-</td>';
+            }
+
+            html += '</tr>';
+        }
+
+        body.innerHTML = html;
+
     } catch (error) {
         showMessage('error', error.message);
-        return;
     }
-
-    const body = document.getElementById('requests-body');
-    if (requests.length == 0) {
-        body.innerHTML = '<tr><td colspan="6" class="empty">No booking requests yet.</td></tr>';
-        return;
-    }
-
-    let html = '';
-    for (let i = 0; i < requests.length; i++) {
-        const r = requests[i];
-        html += '<tr>';
-        html += '<td>' + escapeHtml(r.student) + '<br>' + escapeHtml(r.matric_no) + '</td>';
-        html += '<td>' + formatDate(r.slot_date) + '<br>' + r.start_time + ' - ' + r.end_time + '</td>';
-        html += '<td>' + escapeHtml(r.location || '-') + '</td>';
-        html += '<td>' + escapeHtml(r.purpose) + '</td>';
-        html += '<td>' + statusLabel(r.status) + '</td>';
-
-        // Only Pending requests can be approved or rejected
-        if (r.status == 'Pending') {
-            html += '<td>';
-            html += '<button class="btn btn-small btn-green" onclick="answerRequest(' + r.booking_id + ', \'approve\')">Approve</button> ';
-            html += '<button class="btn btn-small btn-red" onclick="answerRequest(' + r.booking_id + ', \'reject\')">Reject</button>';
-            html += '</td>';
-        } else {
-            html += '<td>-</td>';
-        }
-        html += '</tr>';
-    }
-    body.innerHTML = html;
 }
 
-// Runs when the lecturer clicks "Approve" or "Reject". answer is 'approve' or 'reject'.
+// Approve or reject booking
 async function answerRequest(bookingId, answer) {
     let url = 'api/booking_reject.php';
     let doneText = 'Request rejected.';
+    let data = { id: bookingId };
+
     if (answer == 'approve') {
         url = 'api/booking_approve.php';
         doneText = 'Request approved.';
+
+        const linkInput = document.getElementById('meeting-link-' + bookingId);
+
+        if (linkInput) {
+            data.meetingLink = linkInput.value.trim();
+        }
     }
 
     try {
-        await callApi(url, 'POST', { id: bookingId });
+        await callApi(url, 'POST', data);
+
         await loadRequests();
+
         showMessage('ok', doneText);
+
     } catch (error) {
         showMessage('error', error.message);
     }
 }
 
-// ---------- Start ----------
+// ---------- Page 3: Upcoming Consultations ----------
 
-async function start() {
-    // Do not allow choosing a date in the past
-    document.getElementById('date').min = todayText();
+async function loadUpcoming() {
+    const body = document.getElementById('upcoming-body');
 
-    const user = await checkLogin('lecturer');
-    if (user) {
-        loadMySlots();
+    try {
+        const requests = await callApi('api/request.php', 'GET');
+
+        const today = todayText();
+
+        const upcoming = requests.filter(function(r) {
+            return r.status == 'Approved' && r.slot_date >= today;
+        });
+
+        if (upcoming.length == 0) {
+            body.innerHTML = '<tr><td colspan="6" class="empty">No upcoming consultations.</td></tr>';
+            return;
+        }
+
+        let html = '';
+
+        for (let i = 0; i < upcoming.length; i++) {
+            const r = upcoming[i];
+
+            html += '<tr>';
+            html += '<td>' + escapeHtml(r.student) + '<br>' + escapeHtml(r.matric_no) + '</td>';
+            html += '<td>' + formatDate(r.slot_date) + '<br>' + escapeHtml(r.start_time) + ' - ' + escapeHtml(r.end_time) + '</td>';
+            html += '<td>' + escapeHtml(r.consultation_type) + '</td>';
+            html += '<td>' + escapeHtml(r.purpose) + '</td>';
+
+            html += '<td>';
+
+            if (r.consultation_type == 'Online' && r.meeting_link) {
+                html += '<a href="' + escapeHtml(r.meeting_link) + '" target="_blank" rel="noopener noreferrer">Open Meeting Link</a>';
+            } else {
+                html += escapeHtml(r.location || '-');
+            }
+
+            html += '</td>';
+            html += '<td>' + statusLabel(r.status) + '</td>';
+            html += '</tr>';
+        }
+
+        body.innerHTML = html;
+
+    } catch (error) {
+        showMessage('error', error.message);
     }
 }
-start();
 
+// ---------- Start Lecturer Portal ----------
 
+async function start() {
+    const user = await checkLogin('lecturer');
 
+    if (user) {
+        await loadMySlots();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', start);

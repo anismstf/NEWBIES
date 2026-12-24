@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,74 +10,148 @@
 <body>
 <div class="layout">
 
-    <!-- Left menu -->
+    <!-- Left Sidebar -->
     <div class="sidebar">
+        <img class="sidebar-logo" src="img/mascot.png" alt="ACADOVA mascot">
+
         <h2>ACADOVA</h2>
         <div class="role">Lecturer Portal</div>
+
         <div class="user-box">
             <strong id="user-name"></strong><br>
             <span id="user-id"></span>
         </div>
-        <button id="menu-slots" class="active" onclick="openPage('slots')">Manage Slots</button>
-        <button id="menu-requests" onclick="openPage('requests')">Booking Requests</button>
+
+        <button id="menu-slots" class="active"
+            onclick="openPage('slots')">
+            Manage Slots
+        </button>
+
+        <button id="menu-requests"
+            onclick="openPage('requests')">
+            Booking Requests
+        </button>
+
+        <button id="menu-upcoming"
+            onclick="openPage('upcoming')">
+            Upcoming Consultations
+        </button>
+
         <button onclick="logout()">Log Out</button>
     </div>
 
-    <!-- Right content -->
+    <!-- Main Content -->
     <div class="content">
+
         <div id="message" style="display:none"></div>
 
-        <!-- Page 1: create slots and see my slots (FR-07) -->
+        <!-- Page 1: Manage Slots -->
         <div id="page-slots">
             <h2>Manage Consultation Slots</h2>
+
             <div class="two-columns">
+
                 <div class="form-box">
                     <h3>Create Slot</h3>
+
                     <form id="slot-form" onsubmit="createSlot(event)">
+
                         <label for="date">Date</label>
-                        <input type="date" id="date">
+                        <input type="date" id="date" required>
 
                         <label for="start">Start time</label>
-                        <input type="time" id="start">
+                        <input type="time" id="start" required>
 
                         <label for="end">End time</label>
-                        <input type="time" id="end">
+                        <input type="time" id="end" required>
 
-                        <label for="location">Location (face-to-face)</label>
-                        <input type="text" id="location" maxlength="100" placeholder="e.g. Room B1-12">
+                        <label for="location">
+                            Location (Face-to-Face)
+                        </label>
 
-                        <button type="submit" class="btn btn-full">Publish Slot</button>
+                        <input type="text" id="location"
+                            maxlength="100"
+                            placeholder="e.g. Room B1-12">
+
+                        <button type="submit" class="btn btn-full">
+                            Publish Slot
+                        </button>
+
                     </form>
                 </div>
 
                 <div class="table-box">
                     <table>
                         <thead>
-                            <tr><th>Date</th><th>Time</th><th>Location</th><th>Status</th></tr>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                            </tr>
                         </thead>
+
                         <tbody id="slots-body"></tbody>
                     </table>
                 </div>
+
             </div>
         </div>
 
-        <!-- Page 2: booking requests (FR-08, FR-09) -->
+        <!-- Page 2: Booking Requests -->
         <div id="page-requests" style="display:none">
+
             <h2>Student Booking Requests</h2>
+
             <div class="table-box">
                 <table>
                     <thead>
-                        <tr><th>Student</th><th>Date / Time</th><th>Location</th><th>Purpose</th><th>Status</th><th>Action</th></tr>
+                        <tr>
+                            <th>Student</th>
+                            <th>Date / Time</th>
+                            <th>Type</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Meeting Link</th>
+                            <th>Action</th>
+                        </tr>
                     </thead>
+
                     <tbody id="requests-body"></tbody>
                 </table>
             </div>
-        </div>
-    </div>
 
+        </div>
+
+        <!-- Page 3: Upcoming Consultations -->
+        <div id="page-upcoming" style="display:none">
+
+            <h2>Upcoming Consultations</h2>
+
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Date / Time</th>
+                            <th>Type</th>
+                            <th>Purpose</th>
+                            <th>Location / Link</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="upcoming-body"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </div>
 </div>
 
 <script src="js/common.js"></script>
 <script src="js/lecturer.js"></script>
+
 </body>
 </html>
