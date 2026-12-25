@@ -1,3 +1,4 @@
+
 // ---------- Lecturer Portal ----------
 
 const lecturerPages = ['slots', 'requests', 'upcoming'];
@@ -227,14 +228,14 @@ async function loadUpcoming() {
     try {
         const requests = await callApi('api/request.php', 'GET');
 
-        const today = todayText();
-
+        // Show actual bookings, including completed consultations.
         const upcoming = requests.filter(function(r) {
-            return r.status == 'Approved' && r.slot_date >= today;
+            return r.request_type == 'booking' &&
+                   (r.status == 'Approved' || r.status == 'Completed');
         });
 
         if (upcoming.length == 0) {
-            body.innerHTML = '<tr><td colspan="6" class="empty">No upcoming consultations.</td></tr>';
+            body.innerHTML = '<tr><td colspan="7" class="empty">No upcoming consultations.</td></tr>';
             return;
         }
 
@@ -270,10 +271,43 @@ async function loadUpcoming() {
 
             html += '<td>' + statusLabel(r.status) + '</td>';
 
+            // Action button
+            html += '<td>';
+
+            if (r.status == 'Approved') {
+                html += '<button class="btn btn-small btn-green" ';
+                html += 'onclick="completeBooking(' + Number(r.booking_id) + ')">';
+                html += 'Mark as Completed</button>';
+            } else {
+                html += 'Completed';
+            }
+
+            html += '</td>';
+
             html += '</tr>';
         }
 
         body.innerHTML = html;
+
+    } catch (error) {
+        showMessage('error', error.message);
+    }
+}
+
+// Mark consultation as completed
+async function completeBooking(bookingId) {
+    if (!confirm('Mark this consultation as completed?')) {
+        return;
+    }
+
+    try {
+        await callApi('api/booking_complete.php', 'POST', {
+            id: bookingId
+        });
+
+        showMessage('ok', 'Consultation marked as completed.');
+
+        await loadUpcoming();
 
     } catch (error) {
         showMessage('error', error.message);
