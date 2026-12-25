@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ACADOVA - Student Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f9;
+    color: #1f2937;
+    display: flex;
+    min-height: 100vh;
+  }
+  .content {
+    flex: 1;
+    padding: 28px 32px;
+    max-width: none;
+    width: 100%;
+  }
+
+  #status-counts {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: #2f5d8a;
+    color: #fff;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand img {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #fff;
+  }
+  .brand h2 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
+  .brand small { color: #f6c453; font-weight: 600; }
+
+  .user-box {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #e5edf5;
+    border: 0;
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+  .nav-btn.active { background: #24496d; color: #fff; font-weight: 600; }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .topbar h1 { margin: 0; font-size: 28px; color: #24496d; }
+  .topbar p { margin: 6px 0 0; color: #6b7280; font-size: 14px; }
+  .date-pill {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #4b5563;
+    white-space: nowrap;
+  }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    border: 1px solid #edf0f5;
+  }
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #6b7280;
+    text-transform: uppercase;
+  }
+  .kpi-value { font-size: 30px; font-weight: 700; margin: 12px 0 6px; color: #111827; }
+  .kpi-sub { font-size: 12px; color: #2f5d8a; }
+
+  /* Quick actions */
+  .quick-actions {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    border: 1px solid #edf0f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary { background: #2f5d8a; color: #fff; }
+  .btn-accent { background: #f2b705; color: #1f2937; }
+  .btn-light { background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; }
+
+  /* Table card */
+  .panel {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    border: 1px solid #edf0f5;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .panel-header h2 { margin: 0; font-size: 18px; color: #24496d; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+    background: #f8fafc;
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+  .empty { text-align: center; color: #6b7280; padding: 24px; }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .cal-weekdays,
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .cal-weekdays {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .cal-day {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 8px;
+    padding: 9px 0;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .cal-day.muted {
+    color: #9ca3af;
+    background: #f9fafb;
+  }
+  .cal-day.today {
+    border-color: #2f5d8a;
+    background: #eaf1f8;
+    font-weight: 700;
+    color: #24496d;
+  }
+  .cal-day.selected {
+    background: #2f5d8a;
+    color: #fff;
+    border-color: #2f5d8a;
+  }
+  .cal-note {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 13px;
+    color: #374151;
+  }
+  @media (max-width: 1024px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+    <!-- Left menu -->
+    <div class="sidebar">
+        <img class="sidebar-logo" src="img/mascot.png" alt="ACADOVA mascot">
+        <h2>ACADOVA</h2>
+        <div class="role">Student Portal</div>
+
+        <div class="user-box">
+            <strong id="user-name"></strong><br>
+            <span id="user-id"></span>
+        </div>
+
+        <button id="menu-home" class="active" onclick="openPage('home')">
+            Dashboard
+        </button>
+
+        <button id="menu-slots" onclick="openPage('slots')">
+            Available Slots
+        </button>
+
+        <button id="menu-new" onclick="openPage('new')">
+            Request New Slot
+        </button>
+
+        <button id="menu-mine" onclick="openPage('mine')">
+            My Consultations
+        </button>
+
+        <button onclick="logout()">Log Out</button>
+    </div>
+
+    <!-- Right content -->
+    <div class="content">
+        <div id="message" style="display:none"></div>
+
+        <!-- Dashboard -->
+        <div id="page-home">
+            <div class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome back! Here's an overview of your consultations.</p>
+                </div>
+                <div class="date-pill">Friday, 25 Dec 2026</div>
+            </div>
+
+            <div id="status-counts" class="kpi-grid"></div>
+
+            <div class="quick-actions">
+                <div>
+                    <strong>Quick Actions</strong>
+                    <div style="font-size: 13px; color: #6b7280;">Jump straight to any consultation task.</div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="openPage('slots')">Browse Available Slots</button>
+                    <button class="btn btn-accent" onclick="openPage('new')">+ Request New Slot</button>
+                    <button class="btn btn-light" onclick="openPage('mine')">View My Consultations</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Today's &amp; Upcoming Consultations</h2>
+                        <button class="btn btn-light" onclick="openPage('mine')">View all &rarr;</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Lecturer</th>
+                                <th>Time</th>
+                                <th>Location</th>
+                                <th>Purpose</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="today-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 id="cal-title">Calendar</h2>
+                        <div class="btn-row">
+                            <button class="btn btn-light" type="button" onclick="changeMonth(-1)">&lsaquo;</button>
+                            <button class="btn btn-light" type="button" onclick="changeMonth(1)">&rsaquo;</button>
+                        </div>
+                    </div>
+                    <div class="cal-weekdays">
+                        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    </div>
+                    <div id="cal-grid" class="cal-grid"></div>
+                    <div id="cal-note" class="cal-note">Click a date to check your schedule.</div>
+                </div>
+            </div>
+        </div> <!-- closes page-home -->
+
+        <!-- Page 1: Available Slots -->
+        <div id="page-slots" style="display:none">
+            <h2>Available Consultation Slots</h2>
+
+            <div class="two-columns">
+                <div class="table-box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Lecturer</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Location</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="slots-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="form-box">
+                    <h3>Request Consultation</h3>
+
+                    <form onsubmit="submitBooking(event)">
+                        <label for="selected-slot">Selected slot</label>
+                        <input type="text" id="selected-slot" readonly
+                               placeholder="Choose a slot from the list">
+                        <label for="consultation-type">Consultation Type</label>
+                        <select id="consultation-type" required>
+                            <option value="Face-to-Face">Face-to-Face</option>
+                            <option value="Online">Online</option>
+                        </select>
+                        <label for="purpose">Purpose</label>
+                        <textarea id="purpose" maxlength="300"
+                                  placeholder="State the topic of consultation"></textarea>
+
+                        <button type="submit" class="btn btn-full">
+                            Submit Request
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 2: Request New Slot -->
+        <div id="page-new" style="display:none">
+            <h2>Request a Consultation Slot</h2>
+            <p class="page-description">
+                Cannot find a suitable slot? Send your preferred date
+                and time to your lecturer.
+            </p>
+
+            <div class="request-layout">
+                <!-- Request Form -->
+                <div class="form-box request-form-box">
+                    <h3>New Slot Request</h3>
+
+                    <form id="new-request-form" onsubmit="submitNewSlotRequest(event)">
+                        <label for="request-lecturer">Lecturer</label>
+                        <select id="request-lecturer" required>
+                            <option value="">Select Lecturer</option>
+                        </select>
+
+                        <div class="request-row">
+                            <div>
+                                <label for="request-date">Preferred Date</label>
+                                <input type="date" id="request-date" required>
+                            </div>
+
+                            <div>
+                                <label for="request-type">Consultation Type</label>
+                                <select id="request-type" required>
+                                    <option value="Face-to-Face">Face-to-Face</option>
+                                    <option value="Online">Online</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="request-row">
+                            <div>
+                                <label for="request-start">Preferred Start Time</label>
+                                <input type="time" id="request-start" required>
+                            </div>
+
+                            <div>
+                                <label for="request-end">Preferred End Time</label>
+                                <input type="time" id="request-end" required>
+                            </div>
+                        </div>
+
+                        <label for="request-purpose">Purpose</label>
+                        <textarea id="request-purpose" maxlength="300"
+                                  placeholder="State the topic of consultation"
+                                  required></textarea>
+
+                        <div class="request-buttons">
+                            <button type="submit" class="btn">
+                                Send Slot Request
+                            </button>
+
+                            <button type="reset" class="btn btn-outline">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Information Cards -->
+                <div class="request-side">
+                    <div class="info-card">
+                        <h3>How it works</h3>
+                        <ol>
+                            <li>Choose a lecturer and your preferred date and time.</li>
+                            <li>The lecturer approves or rejects your request.</li>
+                            <li>If approved, the consultation appears in My Consultations.</li>
+                        </ol>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>My Recent Slot Requests</h3>
+                        <div id="recent-requests">
+                            <p class="empty">Loading requests...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 3: My Consultations -->
+        <div id="page-mine" style="display:none">
+            <h2>My Consultation Requests</h2>
+
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Lecturer</th>
+                            <th>Date / Time</th>
+                            <th>Location</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mine-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/student_dashboard.js"></script>
+
+<script>
+  let calYear = 2026;
+  let calMonth = 11; // 0-indexed: 11 = December
+
+  function renderCalendar() {
+    const title = document.getElementById('cal-title');
+    const grid = document.getElementById('cal-grid');
+    if (!title || !grid) return;
+
+    const firstDay = new Date(calYear, calMonth, 1);
+    const monthName = firstDay.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    title.textContent = monthName;
+
+    const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+
+    grid.innerHTML = '';
+
+    for (let i = startOffset - 1; i >= 0; i--) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day muted';
+      btn.textContent = prevMonthDays - i;
+      grid.appendChild(btn);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cal-day';
+      if (calYear === 2026 && calMonth === 11 && d === 25) {
+        btn.classList.add('today');
+      }
+      btn.textContent = d;
+      btn.onclick = () => {
+        grid.querySelectorAll('.cal-day').forEach(el => el.classList.remove('selected'));
+        btn.classList.add('selected');
+        const label = `${d} ${monthName}`;
+        document.getElementById('cal-note').textContent =
+          (calYear === 2026 && calMonth === 11 && d === 25)
+            ? `${label}: 1 Approved consultation (10:00 - 10:30, Room B1-12).`
+            : `Selected ${label}.`;
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  function changeMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+    if (calMonth > 11) { calMonth = 0; calYear += 1; }
+    renderCalendar();
+  }
+
+  renderCalendar();
+</script>
+
+</body>
+</html>
