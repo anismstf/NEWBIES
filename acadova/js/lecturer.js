@@ -94,7 +94,7 @@ async function loadRequests() {
     try {
         const requests = await callApi('api/request.php', 'GET');
 
-        if (requests.length == 0) {
+        if (!Array.isArray(requests) || requests.length == 0) {
             body.innerHTML = '<tr><td colspan="7" class="empty">No booking requests yet.</td></tr>';
             return;
         }
@@ -103,18 +103,30 @@ async function loadRequests() {
 
         for (let i = 0; i < requests.length; i++) {
             const r = requests[i];
+            const requestId = Number(r.booking_id);
+            const requestType = r.request_type;
 
             html += '<tr>';
-            html += '<td>' + escapeHtml(r.student) + '<br>' + escapeHtml(r.matric_no) + '</td>';
-            html += '<td>' + formatDate(r.slot_date) + '<br>' + escapeHtml(r.start_time) + ' - ' + escapeHtml(r.end_time) + '</td>';
+
+            html += '<td>';
+            html += escapeHtml(r.student) + '<br>';
+            html += escapeHtml(r.matric_no);
+            html += '</td>';
+
+            html += '<td>';
+            html += formatDate(r.slot_date) + '<br>';
+            html += escapeHtml(r.start_time) + ' - ' + escapeHtml(r.end_time);
+            html += '</td>';
+
             html += '<td>' + escapeHtml(r.consultation_type) + '</td>';
             html += '<td>' + escapeHtml(r.purpose) + '</td>';
             html += '<td>' + statusLabel(r.status) + '</td>';
 
+            // Meeting link
             html += '<td>';
 
             if (r.status == 'Pending' && r.consultation_type == 'Online') {
-                html += '<input type="url" id="meeting-link-' + r.booking_id + '" placeholder="Enter meeting link">';
+                html += '<input type="url" id="meeting-link-' + requestType + '-' + requestId + '" placeholder="Enter meeting link">';
             } else if (r.meeting_link) {
                 html += '<a href="' + escapeHtml(r.meeting_link) + '" target="_blank" rel="noopener noreferrer">Open Link</a>';
             } else {
@@ -123,10 +135,18 @@ async function loadRequests() {
 
             html += '</td>';
 
+            // Accept or reject
             if (r.status == 'Pending') {
                 html += '<td>';
-                html += '<button class="btn btn-small btn-green" onclick="answerRequest(' + r.booking_id + ', \'approve\')">Approve</button> ';
-                html += '<button class="btn btn-small btn-red" onclick="answerRequest(' + r.booking_id + ', \'reject\')">Reject</button>';
+
+                html += '<button class="btn btn-small btn-green" ';
+                html += 'onclick="answerRequest(' + requestId + ', \'' + requestType + '\', \'approve\')">';
+                html += 'Accept</button> ';
+
+                html += '<button class="btn btn-small btn-red" ';
+                html += 'onclick="answerRequest(' + requestId + ', \'' + requestType + '\', \'reject\')">';
+                html += 'Reject</button>';
+
                 html += '</td>';
             } else {
                 html += '<td>-</td>';
@@ -142,17 +162,41 @@ async function loadRequests() {
     }
 }
 
-// Approve or reject booking
-async function answerRequest(bookingId, answer) {
-    let url = 'api/booking_reject.php';
-    let doneText = 'Request rejected.';
-    let data = { id: bookingId };
+// Accept or reject a request
+async function answerRequest(requestId, requestType, answer) {
+    let url = '';
+    let doneText = '';
 
+    if (requestType == 'slot_request') {
+
+        // Student's preferred date and time
+        if (answer == 'approve') {
+            url = 'api/slot_request_approve.php';
+            doneText = 'Preferred-time request accepted.';
+        } else {
+            url = 'api/slot_request_reject.php';
+            doneText = 'Preferred-time request rejected.';
+        }
+
+    } else {
+
+        // Existing published-slot booking
+        if (answer == 'approve') {
+            url = 'api/booking_approve.php';
+            doneText = 'Booking request accepted.';
+        } else {
+            url = 'api/booking_reject.php';
+            doneText = 'Booking request rejected.';
+        }
+    }
+
+    const data = { id: requestId };
+
+    // Get meeting link for online consultation
     if (answer == 'approve') {
-        url = 'api/booking_approve.php';
-        doneText = 'Request approved.';
-
-        const linkInput = document.getElementById('meeting-link-' + bookingId);
+        const linkInput = document.getElementById(
+            'meeting-link-' + requestType + '-' + requestId
+        );
 
         if (linkInput) {
             data.meetingLink = linkInput.value.trim();
@@ -163,6 +207,10 @@ async function answerRequest(bookingId, answer) {
         await callApi(url, 'POST', data);
 
         await loadRequests();
+
+        if (answer == 'approve') {
+            await loadMySlots();
+        }
 
         showMessage('ok', doneText);
 
@@ -196,8 +244,17 @@ async function loadUpcoming() {
             const r = upcoming[i];
 
             html += '<tr>';
-            html += '<td>' + escapeHtml(r.student) + '<br>' + escapeHtml(r.matric_no) + '</td>';
-            html += '<td>' + formatDate(r.slot_date) + '<br>' + escapeHtml(r.start_time) + ' - ' + escapeHtml(r.end_time) + '</td>';
+
+            html += '<td>';
+            html += escapeHtml(r.student) + '<br>';
+            html += escapeHtml(r.matric_no);
+            html += '</td>';
+
+            html += '<td>';
+            html += formatDate(r.slot_date) + '<br>';
+            html += escapeHtml(r.start_time) + ' - ' + escapeHtml(r.end_time);
+            html += '</td>';
+
             html += '<td>' + escapeHtml(r.consultation_type) + '</td>';
             html += '<td>' + escapeHtml(r.purpose) + '</td>';
 
@@ -210,7 +267,9 @@ async function loadUpcoming() {
             }
 
             html += '</td>';
+
             html += '<td>' + statusLabel(r.status) + '</td>';
+
             html += '</tr>';
         }
 

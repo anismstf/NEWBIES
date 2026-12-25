@@ -1,3 +1,4 @@
+
 // student.js - the student portal
 
 const pageNames = ['slots', 'new', 'mine'];
@@ -77,6 +78,7 @@ async function submitBooking(event) {
     event.preventDefault();
 
     const purpose = document.getElementById('purpose').value.trim();
+    const consultationType = document.getElementById('consultation-type').value;
 
     if (selectedSlot == null) {
         showMessage('error', 'Please select a consultation slot first.');
@@ -91,13 +93,15 @@ async function submitBooking(event) {
     try {
         await callApi('api/booking_create.php', 'POST', {
             slotId: selectedSlot.slot_id,
-            purpose: purpose
+            purpose: purpose,
+            consultationType: consultationType
         });
 
         selectedSlot = null;
 
         document.getElementById('selected-slot').value = '';
         document.getElementById('purpose').value = '';
+        document.getElementById('consultation-type').value = 'Face-to-Face';
 
         await loadSlots();
 
