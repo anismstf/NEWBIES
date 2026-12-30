@@ -241,7 +241,8 @@ textarea {
 #page-requests,
 #page-upcoming,
 #page-new,
-#page-mine {
+#page-mine,
+#page-password {
     display: none;
 }
 

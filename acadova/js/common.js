@@ -118,3 +118,33 @@ async function logout() {
     window.location.href = 'index.html';
 }
 
+async function changePassword(event) {
+    event.preventDefault();
+
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+
+    if (newPassword.length < 8) {
+        showMessage('error', 'New password must be at least 8 characters long.');
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showMessage('error', 'New password and confirmation do not match.');
+        return;
+    }
+
+    try {
+        await callApi('api/change_password.php', 'POST', {
+            currentPassword: currentPassword,
+            newPassword: newPassword
+        });
+
+        document.querySelector('#page-password form').reset();
+        showMessage('ok', 'Password updated successfully.');
+    } catch (error) {
+        showMessage('error', error.message);
+    }
+}
+

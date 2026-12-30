@@ -1,7 +1,7 @@
 
 // ---------- Lecturer Portal ----------
 
-const lecturerPages = ['slots', 'requests', 'upcoming'];
+const lecturerPages = ['slots', 'requests', 'upcoming', 'password'];
 
 // Switch between lecturer pages
 function openPage(page) {

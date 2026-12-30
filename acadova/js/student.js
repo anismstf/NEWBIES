@@ -1,7 +1,7 @@
 
 // student.js - the student portal
 
-const pageNames = ['slots', 'new', 'mine'];
+const pageNames = ['slots', 'new', 'mine', 'password'];
 
 let slots = [];
 let selectedSlot = null;
