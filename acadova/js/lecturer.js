@@ -1,19 +1,178 @@
-
 // ---------- Lecturer Portal ----------
 
-const lecturerPages = ['slots', 'requests', 'upcoming', 'password'];
+
+const lecturerPages = ['dashboard', 'slots', 'requests', 'upcoming', 'password'];
+
+let dashboardSlots = [];
+let dashboardRequests = [];
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0-indexed
+let selectedDateKey = toDateKey(new Date());
+
+function toDateKey(d) {
+const year = d.getFullYear();
+const month = String(d.getMonth() + 1).padStart(2, '0');
+const day = String(d.getDate()).padStart(2, '0');
+return ${year}-${month}-${day};
+}
+
+function normalizeDateKey(raw) {
+if (!raw) return '';
+return String(raw).slice(0, 10);
+}
+
 
 // Switch between lecturer pages
 function openPage(page) {
     showPage(page, lecturerPages);
 
-    if (page == 'slots') {
+    if (page == 'dashboard') {
+        loadDashboard();
+    } else if (page == 'slots') {
         loadMySlots();
     } else if (page == 'requests') {
         loadRequests();
     } else if (page == 'upcoming') {
         loadUpcoming();
     }
+}
+
+// ---------- Page 0: Dashboard ----------
+
+async function loadDashboard() {
+    const todayEl = document.getElementById('today-pill');
+    if (todayEl) {
+        todayEl.textContent = new Date().toLocaleDateString('en-GB', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        });
+    }
+
+    try {
+        const [slotsRes, requestsRes] = await Promise.all([
+            callApi('api/slots_mine.php', 'GET'),
+            callApi('api/request.php', 'GET')
+        ]);
+
+        dashboardSlots = Array.isArray(slotsRes) ? slotsRes : [];
+        dashboardRequests = Array.isArray(requestsRes) ? requestsRes : [];
+
+        const availableCount = dashboardSlots.filter(s => s.slot_status == 'Available').length;
+        const bookedCount = dashboardSlots.filter(s => s.slot_status == 'Booked').length;
+        const pendingCount = dashboardRequests.filter(r => r.status == 'Pending').length;
+        const upcomingCount = dashboardRequests.filter(
+            r => r.request_type == 'booking' && (r.status == 'Approved' || r.status == 'Completed')
+        ).length;
+
+        document.getElementById('kpi-available').textContent = availableCount;
+        document.getElementById('kpi-booked').textContent = bookedCount;
+        document.getElementById('kpi-pending').textContent = pendingCount;
+        document.getElementById('kpi-upcoming').textContent = upcomingCount;
+
+        renderCalendar();
+        renderSelectedDaySchedule();
+    } catch (error) {
+        showMessage('error', error.message);
+    }
+}
+
+function changeMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+    } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+    }
+    renderCalendar();
+}
+
+function selectDateKey(key) {
+    selectedDateKey = key;
+    renderCalendar();
+    renderSelectedDaySchedule();
+}
+
+function renderCalendar() {
+    const label = document.getElementById('cal-month-label');
+    const grid = document.getElementById('cal-grid');
+    if (!label || !grid) return;
+
+    const firstDay = new Date(calYear, calMonth, 1);
+    const lastDay = new Date(calYear, calMonth + 1, 0);
+    const startWeekday = firstDay.getDay(); // 0=Sun
+    const totalDays = lastDay.getDate();
+
+    label.textContent = firstDay.toLocaleDateString('en-GB', {
+        month: 'long',
+        year: 'numeric'
+    });
+
+    const eventDates = new Set();
+    dashboardSlots.forEach(s => {
+        const k = normalizeDateKey(s.slot_date);
+        if (k) eventDates.add(k);
+    });
+    dashboardRequests.forEach(r => {
+        const k = normalizeDateKey(r.slot_date);
+        if (k) eventDates.add(k);
+    });
+
+    const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+    for (let i = 0; i < startWeekday; i++) {
+        html += '<div class="cal-day empty"></div>';
+    }
+
+    for (let day = 1; day <= totalDays; day++) {
+        const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const classes = ['cal-day'];
+        if (eventDates.has(key)) classes.push('has-event');
+        if (key === selectedDateKey) classes.push('selected');
+
+        html += `<button type="button" class="${classes.join(' ')}" onclick="selectDateKey('${key}')">${day}</button>`;
+    }
+
+    grid.innerHTML = html;
+}
+
+function renderSelectedDaySchedule() {
+    const heading = document.getElementById('selected-date-label');
+    const container = document.getElementById('selected-day-items');
+    if (!heading || !container) return;
+
+    heading.textContent = 'Schedule — ' + formatDate(selectedDateKey);
+
+    const daySlots = dashboardSlots.filter(s => normalizeDateKey(s.slot_date) === selectedDateKey);
+    const dayReqs = dashboardRequests.filter(r => normalizeDateKey(r.slot_date) === selectedDateKey);
+
+    if (daySlots.length === 0 && dayReqs.length === 0) {
+        container.innerHTML = '<p class="empty">No slots or consultations on this date.</p>';
+        return;
+    }
+
+    let html = '';
+
+    dayReqs.forEach(r => {
+        html += '<div class="schedule-item">';
+        html += `<strong>${escapeHtml(r.student || 'Student')}</strong> (${escapeHtml(r.matric_no || '-')})<br>`;
+        html += `${escapeHtml(r.start_time)} - ${escapeHtml(r.end_time)} · ${escapeHtml(r.consultation_type || '')}<br>`;
+        html += `Status: ${statusLabel(r.status)}`;
+        html += '</div>';
+    });
+
+    daySlots.forEach(s => {
+        html += '<div class="schedule-item">';
+        html += `<strong>Slot</strong> · ${escapeHtml(s.start_time)} - ${escapeHtml(s.end_time)}<br>`;
+        html += `Location: ${escapeHtml(s.location || '-')} · ${statusLabel(s.slot_status)}`;
+        html += '</div>';
+    });
+
+    container.innerHTML = html;
 }
 
 // ---------- Page 1: Manage Consultation Slots ----------
@@ -79,6 +238,7 @@ async function createSlot(event) {
         document.getElementById('slot-form').reset();
 
         await loadMySlots();
+        await loadDashboard();
 
         showMessage('ok', 'Consultation slot published successfully.');
 
@@ -169,8 +329,6 @@ async function answerRequest(requestId, requestType, answer) {
     let doneText = '';
 
     if (requestType == 'slot_request') {
-
-        // Student's preferred date and time
         if (answer == 'approve') {
             url = 'api/slot_request_approve.php';
             doneText = 'Preferred-time request accepted.';
@@ -178,10 +336,7 @@ async function answerRequest(requestId, requestType, answer) {
             url = 'api/slot_request_reject.php';
             doneText = 'Preferred-time request rejected.';
         }
-
     } else {
-
-        // Existing published-slot booking
         if (answer == 'approve') {
             url = 'api/booking_approve.php';
             doneText = 'Booking request accepted.';
@@ -193,7 +348,6 @@ async function answerRequest(requestId, requestType, answer) {
 
     const data = { id: requestId };
 
-    // Get meeting link for online consultation
     if (answer == 'approve') {
         const linkInput = document.getElementById(
             'meeting-link-' + requestType + '-' + requestId
@@ -213,6 +367,8 @@ async function answerRequest(requestId, requestType, answer) {
             await loadMySlots();
         }
 
+        await loadDashboard();
+
         showMessage('ok', doneText);
 
     } catch (error) {
@@ -228,7 +384,6 @@ async function loadUpcoming() {
     try {
         const requests = await callApi('api/request.php', 'GET');
 
-        // Show actual bookings, including completed consultations.
         const upcoming = requests.filter(function(r) {
             return r.request_type == 'booking' &&
                    (r.status == 'Approved' || r.status == 'Completed');
@@ -271,7 +426,6 @@ async function loadUpcoming() {
 
             html += '<td>' + statusLabel(r.status) + '</td>';
 
-            // Action button
             html += '<td>';
 
             if (r.status == 'Approved') {
@@ -308,6 +462,7 @@ async function completeBooking(bookingId) {
         showMessage('ok', 'Consultation marked as completed.');
 
         await loadUpcoming();
+        await loadDashboard();
 
     } catch (error) {
         showMessage('error', error.message);
@@ -320,7 +475,11 @@ async function start() {
     const user = await checkLogin('lecturer');
 
     if (user) {
-        await loadMySlots();
+        await loadDashboard();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', start);
     }
 }
 

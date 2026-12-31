@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +5,202 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ACADOVA - Lecturer Portal</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dash-topbar {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .dash-subtitle {
+            margin: 4px 0 0;
+            color: #5b6b7c;
+            font-size: 14px;
+        }
+        .date-pill {
+            background: #fff;
+            border: 1px solid #dce4ee;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 13px;
+            color: #3d5266;
+            white-space: nowrap;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: #fff;
+            border: 1px solid #dce4ee;
+            border-radius: 12px;
+            padding: 18px 16px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(31, 59, 91, 0.04);
+        }
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f3b5b;
+            margin-bottom: 10px;
+        }
+        .kpi-pill {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+        .pill-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .pill-blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        .pill-yellow {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .pill-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .quick-actions-card {
+            background: #fff;
+            border: 1px solid #dce4ee;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 6px rgba(31, 59, 91, 0.04);
+        }
+        .quick-actions-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-accent-yellow {
+            background: #eab308;
+            color: #1f2937;
+            border-color: #eab308;
+            font-weight: 600;
+        }
+        .btn-outline-soft {
+            background: #fff;
+            color: #1f3b5b;
+            border: 1px solid #cbd5e1;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            width: 100%;
+            align-items: start;
+        }
+        .calendar-card, .schedule-card {
+            background: #fff;
+            border: 1px solid #dce4ee;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(31, 59, 91, 0.04);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        .cal-header strong {
+            font-size: 16px;
+            color: #1f3b5b;
+            white-space: nowrap;
+        }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+            text-align: center;
+        }
+        .cal-dow {
+            font-size: 12px;
+            font-weight: 600;
+            color: #5b6b7c;
+            padding: 6px 0;
+        }
+        .cal-day {
+            border: 1px solid #e5ecf3;
+            background: #f9fbfe;
+            border-radius: 8px;
+            padding: 10px 4px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #1f3b5b;
+            position: relative;
+            min-height: 44px;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .cal-day:hover:not(.empty):not(.selected) {
+            background: #edf3fa;
+            border-color: #b8cde3;
+        }
+        .cal-day.empty {
+            background: transparent;
+            border-color: transparent;
+            cursor: default;
+        }
+        .cal-day.has-event::after {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #2f6699;
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .cal-day.selected {
+            background: #2f6699;
+            color: #fff;
+            border-color: #2f6699;
+        }
+        .cal-day.selected::after {
+            background: #fff;
+        }
+        .schedule-card h3 {
+            margin-top: 0;
+            margin-bottom: 14px;
+            font-size: 17px;
+            color: #1f3b5b;
+        }
+        .schedule-item {
+            border: 1px solid #e5ecf3;
+            border-left: 4px solid #2f6699;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            background: #fbfcfe;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        @media (max-width: 980px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
 <div class="layout">
@@ -22,7 +217,12 @@
             <span id="user-id"></span>
         </div>
 
-        <button id="menu-slots" class="active"
+        <button id="menu-dashboard" class="active"
+            onclick="openPage('dashboard')">
+            Dashboard
+        </button>
+
+        <button id="menu-slots"
             onclick="openPage('slots')">
             Manage Slots
         </button>
@@ -49,8 +249,66 @@
 
         <div id="message" style="display:none"></div>
 
+<!-- Page 0: Dashboard -->
+        <div id="page-dashboard">
+            <div class="dash-topbar">
+                <div>
+                    <h2>Dashboard</h2>
+                    <p class="dash-subtitle">Welcome back! Here's an overview of your consultation slots and requests.</p>
+                </div>
+                <div class="date-pill" id="today-pill">Thursday, 31 Dec 2026</div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-value" id="kpi-available">0</div>
+                    <span class="kpi-pill pill-green">Available Slots</span>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="kpi-booked">0</div>
+                    <span class="kpi-pill pill-blue">Booked Slots</span>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="kpi-pending">0</div>
+                    <span class="kpi-pill pill-yellow">Pending Requests</span>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="kpi-upcoming">0</div>
+                    <span class="kpi-pill pill-red">Approved / Completed</span>
+                </div>
+            </div>
+
+            <div class="quick-actions-card">
+                <div>
+                    <strong>Quick Actions</strong>
+                    <div class="dash-subtitle">Jump straight to any lecturer consultation task.</div>
+                </div>
+                <div class="quick-actions-btns">
+                    <button type="button" class="btn btn-small" onclick="openPage('slots')">+ Create Slot</button>
+                    <button type="button" class="btn btn-small btn-accent-yellow" onclick="openPage('requests')">Review Requests</button>
+                    <button type="button" class="btn btn-small btn-outline-soft" onclick="openPage('upcoming')">Upcoming Consultations</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="calendar-card">
+                    <div class="cal-header">
+                        <button type="button" class="btn btn-small" onclick="changeMonth(-1)">&lt;</button>
+                        <strong id="cal-month-label"></strong>
+                        <button type="button" class="btn btn-small" onclick="changeMonth(1)">&gt;</button>
+                    </div>
+                    <div class="cal-grid" id="cal-grid"></div>
+                </div>
+
+                <div class="schedule-card">
+                    <h3 id="selected-date-label">Schedule</h3>
+                    <div id="selected-day-items"></div>
+                </div>
+            </div>
+        </div>
+
         <!-- Page 1: Manage Slots -->
-        <div id="page-slots">
+        <div id="page-slots" style="display:none">
             <h2>Manage Consultation Slots</h2>
 
             <div class="two-columns">
@@ -184,6 +442,10 @@
 
 <script src="js/common.js"></script>
 <script src="js/lecturer.js"></script>
+
+</body>
+</html>
+
 
 </body>
 </html>
