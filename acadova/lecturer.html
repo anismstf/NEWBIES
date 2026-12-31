@@ -237,6 +237,10 @@
             Upcoming Consultations
         </button>
 
+        <button id="menu-password" onclick="openPage('password')">
+            Change Password
+        </button>
+
         <button onclick="logout()">Log Out</button>
     </div>
 
@@ -404,6 +408,30 @@
                 </table>
             </div>
 
+        </div>
+
+        <div id="page-password" style="display:none">
+            <h2>Change Password</h2>
+
+            <div class="form-box">
+                <form onsubmit="changePassword(event)">
+                    <label for="current-password">Current password</label>
+                    <input type="password" id="current-password"
+                           autocomplete="current-password" required>
+
+                    <label for="new-password">New password</label>
+                    <input type="password" id="new-password"
+                           autocomplete="new-password" minlength="8" required>
+
+                    <label for="confirm-password">Confirm new password</label>
+                    <input type="password" id="confirm-password"
+                           autocomplete="new-password" minlength="8" required>
+
+                    <button type="submit" class="btn btn-full">
+                        Update Password
+                    </button>
+                </form>
+            </div>
         </div>
 
     </div>

@@ -1,6 +1,7 @@
 // ---------- Lecturer Portal ----------
 
-const lecturerPages = ['dashboard', 'slots', 'requests', 'upcoming'];
+
+const lecturerPages = ['dashboard', 'slots', 'requests', 'upcoming', 'password'];
 
 let dashboardSlots = [];
 let dashboardRequests = [];
@@ -9,16 +10,17 @@ let calMonth = new Date().getMonth(); // 0-indexed
 let selectedDateKey = toDateKey(new Date());
 
 function toDateKey(d) {
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+const year = d.getFullYear();
+const month = String(d.getMonth() + 1).padStart(2, '0');
+const day = String(d.getDate()).padStart(2, '0');
+return ${year}-${month}-${day};
 }
 
 function normalizeDateKey(raw) {
-    if (!raw) return '';
-    return String(raw).slice(0, 10);
+if (!raw) return '';
+return String(raw).slice(0, 10);
 }
+
 
 // Switch between lecturer pages
 function openPage(page) {
